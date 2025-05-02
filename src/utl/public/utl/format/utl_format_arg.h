@@ -272,6 +272,144 @@ __UTL_HIDE_FROM_ABI UTL_CONSTEVAL jump_table<static_cast<arg_type>(Is)...> make_
 
 __UTL_HIDE_FROM_ABI UTL_INLINE_CXX17 constexpr auto visit = make_visit_table(type_sequence);
 using visit_table_t UTL_NODEBUG = decltype(make_visit_table(type_sequence));
+
+template <typename Context, typename T>
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept = delete;
+
+template <typename Context,
+    UTL_CONCEPT_CXX20(same_as<bool>) T UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_same(T, bool))>
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::boolean;
+}
+
+template <typename Context, UTL_CONCEPT_CXX20(same_as<typename Context::char_type>) T
+        UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_same(T, typename Context::char_type))>
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::char_type;
+}
+
+template <typename Context, typename T UTL_CONSTRAINT_CXX11(
+    UTL_TRAIT_is_same(wchar_t, typename Context::char_type) && UTL_TRAIT_is_same(char, T))>
+UTL_CONSTRAINT_CXX20(same_as<wchar_t, typename Context::char_type> && same_as<char, T>)
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::char_type;
+}
+
+template <typename Context,
+    UTL_CONCEPT_CXX20(signed_integral) T UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_signed(T))>
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    UTL_IF_CONSTEXPR(sizeof(T) <= sizeof(int)) {
+        return arg_value_type::sint;
+    } else UTL_IF_CONSTEXPR(sizeof(T) <= sizeof(long long)) {
+        return arg_value_type::ll;
+    }
+#if UTL_SUPPORTS_INT128
+    else UTL_IF_CONSTEXPR(sizeof(T) <= sizeof(__int128_t)) {
+        return arg_value_type::s128;
+    }
+#endif
+    else {
+#if UTL_CXX17
+        static_assert(__UTL always_false<T>(), "Invalid type");
+#else
+        UTL_BUILTIN_unreachable();
+#endif
+    }
+}
+
+template <typename Context,
+    UTL_CONCEPT_CXX20(unsigned_integral) T UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_unsigned(T))>
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    UTL_IF_CONSTEXPR(sizeof(T) <= sizeof(unsigned)) {
+        return arg_value_type::uint;
+    } else UTL_IF_CONSTEXPR(sizeof(T) <= sizeof(unsigned long long)) {
+        return arg_value_type::ull;
+    }
+#if UTL_SUPPORTS_INT128
+    else UTL_IF_CONSTEXPR(sizeof(T) <= sizeof(__uint128_t)) {
+        return arg_value_type::u128;
+    }
+#endif
+    else {
+#if UTL_CXX17
+        static_assert(__UTL always_false<T>(), "Invalid type");
+#else
+        UTL_BUILTIN_unreachable();
+#endif
+    }
+}
+
+template <typename Context,
+    UTL_CONCEPT_CXX20(same_as<float>) T UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_same(T, float))>
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::sp_float;
+}
+
+template <typename Context,
+    UTL_CONCEPT_CXX20(same_as<double>) T UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_same(T, double))>
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::dp_float;
+}
+
+template <typename Context, UTL_CONCEPT_CXX20(same_as<long double>) T UTL_CONSTRAINT_CXX11(
+    UTL_TRAIT_is_same(T, long double))>
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::ldp_float;
+}
+
+template <typename Context, typename T UTL_CONSTRAINT_CXX11(
+    UTL_TRAIT_is_same(T, typename Context::char_type*) ||
+    UTL_TRAIT_is_same(T, typename Context::char_type const*))>
+UTL_CONSTRAINT_CXX20(same_as<T, typename Context::char_type*> && same_as<T, typename Context::char_type const*>)
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::cstr;
+}
+
+template <typename Context, typename T UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_array(T) &&
+    (UTL_TRAIT_is_same(T, typename Context::char_type const[UTL_TRAIT_extent(T)]) ||
+        UTL_TRAIT_is_same(T, typename Context::char_type[UTL_TRAIT_extent(T)])))>
+UTL_CONSTRAINT_CXX20(is_array_v<T> && (same_as<T, typename Context::char_type const[extent_v<T>]> || //
+    same_as<T, typename Context::char_type[extent_v<T>]>))
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::cstr;
+}
+
+template <typename Context, typename T UTL_CONSTRAINT_CXX11(
+    UTL_TRAIT_is_same(typename T::value_type, typename Context::char_type) &&
+        UTL_TRAIT_is_same(T, basic_string_view<typename T::value_type, typename T::traits_type>))>
+UTL_CONSTRAINT_CXX20(same_as<typename T::value_type, typename Context::char_type>&&
+        same_as<T, basic_string_view<typename T::value_type, typename T::traits_type>>)
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::str;
+}
+
+template <typename Context, typename T UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_class(T) &&
+    UTL_TRAIT_is_convertible(T, basic_string_view<typename Context::char_type>))>
+UTL_CONSTRAINT_CXX20(is_class_v<T> && convertible_to<T, basic_string_view<typename Context::char_type>>)
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::str;
+}
+
+template <typename Context, typename T UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_same(T, void*) ||
+    UTL_TRAIT_is_same(T, void const*) || UTL_TRAIT_is_same(T, decltype(nullptr)))>
+UTL_CONSTRAINT_CXX20(same_as<T, void*> || same_as<T, void const*> || same_as<T, decltype(nullptr)>)
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::ptr;
+}
+
+template <typename Context, typename T UTL_CONSTRAINT_CXX11(
+    UTL_TRAIT_is_formattable_with(T, Context))>
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::custom;
+}
+
+template <typename Context, typename T UTL_CONSTRAINT_CXX11(
+    !UTL_TRAIT_is_formattable_with(T, Context))>
+UTL_CONSTRAINT_CXX20(!formattable_with<T, Context>)
+__UTL_HIDE_FROM_ABI inline UTL_CONSTEVAL arg_value_type to_arg_value_type() noexcept {
+    return arg_value_type::none;
+}
+
 } // namespace format
 } // namespace details
 
@@ -279,11 +417,31 @@ template <typename Context>
 class basic_format_arg {
     using arg_type = details::format::arg_value_type;
     using data_type = details::format::arg_value<Context>;
+    template <typename T>
+    using arg_type_constant =
+        integral_constant<arg_type, details::format::to_arg_value_type<Context, T>()>;
+
+    template <typename T, arg_type V UTL_CONSTRAINT_CXX11(V != arg_type::custom)>
+    UTL_CONSTRAINT_CXX20((V != arg_type::custom))
+    __UTL_HIDE_FROM_ABI inline constexpr basic_format_arg(
+        integral_constant<arg_type, V>, T& val) noexcept
+        : data_{static_cast<arg_type_t<Context, V>>(val)}
+        , type_{V} {}
+
+    template <typename T, arg_type V UTL_CONSTRAINT_CXX11(V == arg_type::custom)>
+    __UTL_HIDE_FROM_ABI inline constexpr basic_format_arg(
+        integral_constant<arg_type, V>, T& val) noexcept
+        : data_{details::format::arg_value<Context>::handle_type{val}}
+        , type_{V} {}
 
 public:
     class handle;
 
     __UTL_HIDE_FROM_ABI inline constexpr basic_format_arg() noexcept = default;
+
+    template <typename T>
+    __UTL_HIDE_FROM_ABI inline constexpr basic_format_arg(T& val) noexcept
+        : basic_format_arg{arg_type_constant<T>{}, val} {}
 
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE) explicit inline constexpr operator bool() const noexcept {
         return type_ != arg_type::none;
