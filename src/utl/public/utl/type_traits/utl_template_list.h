@@ -32,6 +32,19 @@ struct __UTL_PUBLIC_TEMPLATE template_element<I, List<Head, Tail...>> :
 template <template <typename...> class List, typename... Args>
 struct __UTL_PUBLIC_TEMPLATE template_size<List<Args...>> : size_constant<sizeof...(Args)> {};
 
+#if UTL_CXX14
+template <typename List>
+UTL_INLINE_CXX17 constexpr size_t template_size_v = template_size<List>::value;
+
+template <template <typename...> class List, typename... Args>
+UTL_INLINE_CXX17 constexpr size_t template_size_v<List<Args...>> = sizeof...(Args);
+
+#  define UTL_TRAIT_template_size(...) __UTL template_size_v<__VA_ARGS__>
+#else
+
+#  define UTL_TRAIT_template_size(...) __UTL template_size<__VA_ARGS__>::value
+#endif
+
 template <typename T, typename List>
 struct template_count {};
 
@@ -46,8 +59,28 @@ template <typename T, typename U, template <typename...> class List, typename...
 struct __UTL_PUBLIC_TEMPLATE template_count<T, List<U, Args...>> :
     integral_constant<size_t, template_count<T, type_list<Args...>>::value> {};
 
+#if UTL_CXX14
 template <typename T, typename TList>
-struct __UTL_PUBLIC_TEMPLATE template_index : integral_constant<size_t, ((size_t)-1)> {};
+UTL_INLINE_CXX17 constexpr size_t template_count_v = 0;
+
+template <typename T, template <typename...> class List, typename... Args>
+UTL_INLINE_CXX17 constexpr size_t template_count_v<T, List<T, Args...>> =
+    1 + template_count_v<T, type_list<Args...>>;
+
+template <typename T, typename U, template <typename...> class List, typename... Args>
+UTL_INLINE_CXX17 constexpr size_t template_count_v<T, List<U, Args...>> =
+    template_count_v<T, type_list<Args...>>;
+
+#  define UTL_TRAIT_template_count(...) __UTL template_count_v<__VA_ARGS__>
+#else
+
+#  define UTL_TRAIT_template_count(...) __UTL template_count<__VA_ARGS__>::value
+#endif
+
+UTL_INLINE_CXX17 constexpr size_t template_index_npos = (size_t)-1;
+
+template <typename T, typename TList>
+struct __UTL_PUBLIC_TEMPLATE template_index : integral_constant<size_t, template_index_npos> {};
 
 template <typename T, template <typename...> class TList, typename... Tail>
 struct __UTL_PUBLIC_TEMPLATE template_index<T, TList<T, Tail...>> : integral_constant<size_t, 0> {};
@@ -55,6 +88,24 @@ struct __UTL_PUBLIC_TEMPLATE template_index<T, TList<T, Tail...>> : integral_con
 template <typename T, template <typename...> class TList, typename Head, typename... Tail>
 struct __UTL_PUBLIC_TEMPLATE template_index<T, TList<Head, Tail...>> :
     integral_constant<size_t, 1 + template_index<T, TList<Tail...>>::value> {};
+
+#if UTL_CXX14
+
+template <typename T, typename TList>
+UTL_INLINE_CXX17 constexpr size_t template_index_v = template_index_npos;
+
+template <typename T, template <typename...> class TList, typename... Tail>
+UTL_INLINE_CXX17 constexpr size_t template_index_v<T, TList<T, Tail...>> = 0;
+
+template <typename T, template <typename...> class TList, typename Head, typename... Tail>
+UTL_INLINE_CXX17 constexpr size_t template_index_v<T, TList<Head, Tail...>> =
+    1 + template_index_v<T, TList<Tail...>>;
+
+#  define UTL_TRAIT_template_index(...) __UTL template_index_v<__VA_ARGS__>
+#else
+
+#  define UTL_TRAIT_template_index(...) __UTL template_index<__VA_ARGS__>::value
+#endif
 
 template <typename T, typename U>
 struct template_concat {};

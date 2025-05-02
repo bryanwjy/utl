@@ -45,6 +45,7 @@
 #include "utl/type_traits/utl_is_void.h"
 #include "utl/type_traits/utl_logical_traits.h"
 #include "utl/type_traits/utl_remove_cvref.h"
+#include "utl/utility/utl_conditionally_overlappable.h"
 #include "utl/utility/utl_forward.h"
 #include "utl/utility/utl_in_place.h"
 #include "utl/utility/utl_move.h"
@@ -58,64 +59,6 @@ UTL_NAMESPACE_BEGIN
 
 namespace details {
 namespace expected {
-template <typename T0, class T1>
-inline constexpr bool fits_in_tail_padding_v = []() {
-    struct test_struct {
-    UTL_ATTRIBUTE(NO_UNIQUE_ADDRESS) T0 first;
-    UTL_ATTRIBUTE(NO_UNIQUE_ADDRESS) T1 second;
-    };
-    return sizeof(test_struct) == sizeof(T0);
-}();
-
-template <typename T, typename U>
-UTL_ATTRIBUTE(GETTER) inline constexpr T make_from_union(bool has_value, U&& arg) noexcept(
-    UTL_TRAIT_is_nothrow_constructible(T, in_place_t, decltype(__UTL declval<U>().value)) &&
-    UTL_TRAIT_is_nothrow_constructible(T, unexpect_t, decltype(__UTL declval<U>().error))) {
-    return has_value ? T{__UTL in_place, __UTL forward_like<U>(arg.value)}
-                     : T{__UTL unexpect, __UTL forward_like<U>(arg.error)};
-}
-
-template <bool NoUniqueAdress, typename T>
-struct conditionally_overlapable {
-    __UTL_HIDE_FROM_ABI inline constexpr conditionally_overlapable() = delete;
-    __UTL_HIDE_FROM_ABI explicit(is_explicit_constructible_v<
-        T>) inline constexpr conditionally_overlapable() noexcept(is_nothrow_default_constructible_v<T>)
-    requires (is_default_constructible_v<T>)
-    = default;
-
-    template <typename... Args>
-    __UTL_HIDE_FROM_ABI inline constexpr explicit conditionally_overlapable(
-        in_place_t, Args&&... args)
-        : data{__UTL forward<Args>(args)...} {}
-
-    template <typename F, typename... Args>
-    __UTL_HIDE_FROM_ABI inline constexpr explicit conditionally_overlapable(
-        converting_t, F&& f, Args&&... args)
-        : data{__UTL invoke(__UTL forward<F>(f), __UTL forward<Args>(args)...)} {}
-
-    UTL_ATTRIBUTE(NO_UNIQUE_ADDRESS) T data;
-};
-
-template <typename T>
-struct conditionally_overlapable<false, T> {
-    __UTL_HIDE_FROM_ABI inline constexpr conditionally_overlapable() = delete;
-    __UTL_HIDE_FROM_ABI explicit(is_explicit_constructible_v<
-        T>) inline constexpr conditionally_overlapable() noexcept(is_nothrow_default_constructible_v<T>)
-    requires (is_default_constructible_v<T>)
-    = default;
-
-    template <typename... Args>
-    __UTL_HIDE_FROM_ABI inline constexpr explicit conditionally_overlapable(
-        in_place_t, Args&&... args)
-        : data{__UTL forward<Args>(args)...} {}
-
-    template <typename F, typename... Args>
-    __UTL_HIDE_FROM_ABI inline constexpr explicit conditionally_overlapable(
-        converting_t, F&& f, Args&&... args)
-        : data{__UTL invoke(__UTL forward<F>(f), __UTL forward<Args>(args)...)} {}
-
-    T data;
-};
 
 template <typename T, typename E>
 union data_union {
@@ -171,6 +114,14 @@ union data_union {
     UTL_ATTRIBUTE(NO_UNIQUE_ADDRESS) E error;
 };
 
+template <typename T, typename U>
+UTL_ATTRIBUTE(GETTER) inline constexpr T make_from_union(bool has_value, U&& arg) noexcept(
+    UTL_TRAIT_is_nothrow_constructible(T, in_place_t, decltype(__UTL declval<U>().value)) &&
+    UTL_TRAIT_is_nothrow_constructible(T, unexpect_t, decltype(__UTL declval<U>().error))) {
+    return has_value ? T{__UTL in_place, __UTL forward_like<U>(arg.value)}
+                     : T{__UTL unexpect, __UTL forward_like<U>(arg.error)};
+}
+
 /**
  * The implemenation essentially creates 2 ABIs for storage:
  * 1. The boolean flag is placed in the tail padding (if any) of the data_union and
@@ -190,7 +141,7 @@ template <typename T, typename E>
 class storage_base {
     static_assert(!is_same_v<remove_cvref_t<T>, empty_t>, "Invalid value type");
     using data_type = data_union<T, E>;
-    static constexpr bool place_flag_in_tail = fits_in_tail_padding_v<data_type, bool>;
+    static constexpr bool place_flag_in_tail = details::fits_in_tail_padding_v<data_type, bool>;
     static constexpr bool allow_external_overlap = !place_flag_in_tail;
 
 public:
@@ -224,7 +175,7 @@ public:
         __UTL_HIDE_FROM_ABI inline constexpr explicit container(converting_t, bool has_value,
             U&& u) noexcept(noexcept(make_from_union<data_type>(has_value, __UTL declval<U>())))
         requires (allow_external_overlap)
-            : union_{__UTL details::expected::converting,
+            : union_{__UTL generate_in_place,
                   [&]() { return make_from_union<data_type>(has_value, __UTL forward<U>(u)); }}
             , has_value_(has_value) {}
 
@@ -293,7 +244,7 @@ public:
             has_value_ = false;
         }
 
-        UTL_ATTRIBUTES(NO_UNIQUE_ADDRESS) conditionally_overlapable<place_flag_in_tail, data_type> union_;
+        UTL_ATTRIBUTES(NO_UNIQUE_ADDRESS) conditionally_overlappable<place_flag_in_tail, data_type> union_;
         UTL_ATTRIBUTES(NO_UNIQUE_ADDRESS) bool has_value_;
 
     private:
@@ -329,7 +280,8 @@ public:
         is_nothrow_copy_constructible_v<T> && is_nothrow_copy_constructible_v<E>)
     requires (is_copy_constructible_v<T> && is_copy_constructible_v<E> &&
         !(is_trivially_copy_constructible_v<T> && is_trivially_copy_constructible_v<E>))
-        : storage_base(__UTL details::expected::converting, other.has_value(), other.data_ref()) {}
+        : storage_base(__UTL details::expected::converting, other.has_value(), other.data_ref()) {
+    }
 
     __UTL_HIDE_FROM_ABI inline constexpr storage_base(storage_base&&) = delete;
     __UTL_HIDE_FROM_ABI inline constexpr storage_base(storage_base&&) noexcept
@@ -624,13 +576,13 @@ private:
             container_.data.destroy_union();
         }
     }
-    UTL_ATTRIBUTE(NO_UNIQUE_ADDRESS) conditionally_overlapable<allow_external_overlap, container> container_;
+    UTL_ATTRIBUTE(NO_UNIQUE_ADDRESS) conditionally_overlappable<allow_external_overlap, container> container_;
 };
 
 template <typename E>
 class void_storage_base {
     using data_type = data_union<empty_t, E>;
-    static constexpr bool place_flag_in_tail = fits_in_tail_padding_v<data_type, bool>;
+    static constexpr bool place_flag_in_tail = details::fits_in_tail_padding_v<data_type, bool>;
     static constexpr bool allow_external_overlap = !place_flag_in_tail;
 
     struct container {
@@ -658,7 +610,7 @@ class void_storage_base {
         __UTL_HIDE_FROM_ABI inline constexpr explicit container(bool has_value, U&& u) noexcept(
             noexcept(make_from_union<data_type>(has_value, __UTL declval<U>())))
         requires (allow_external_overlap)
-            : union_{__UTL details::expected::converting,
+            : union_{__UTL generate_in_place,
                   [&]() { return make_from_union<data_type>(has_value, __UTL forward<U>(u)); }}
             , has_value_(has_value) {}
 
@@ -728,7 +680,7 @@ class void_storage_base {
             }
         }
 
-        UTL_ATTRIBUTES(NO_UNIQUE_ADDRESS) conditionally_overlapable<place_flag_in_tail, data_type> union_;
+        UTL_ATTRIBUTES(NO_UNIQUE_ADDRESS) conditionally_overlappable<place_flag_in_tail, data_type> union_;
         UTL_ATTRIBUTES(NO_UNIQUE_ADDRESS) bool has_value_;
     };
 
@@ -962,7 +914,7 @@ private:
         }
     }
 
-    UTL_ATTRIBUTE(NO_UNIQUE_ADDRESS) conditionally_overlapable<allow_external_overlap, container> container_;
+    UTL_ATTRIBUTE(NO_UNIQUE_ADDRESS) conditionally_overlappable<allow_external_overlap, container> container_;
 };
 
 } // namespace expected

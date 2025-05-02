@@ -197,11 +197,13 @@ struct bad_variant_access_tag;
 struct bad_variant_access_tag;
 struct bad_alloc_tag;
 struct bad_array_new_length_tag;
+struct runtime_error_tag;
 } // namespace exceptions
 
 using program_exception = basic_exception<void>;
 using out_of_range = exceptions::alias<exceptions::out_of_range_tag>;
 using invalid_argument = exceptions::alias<exceptions::invalid_argument_tag>;
+using runtime_error = exceptions::alias<exceptions::runtime_error_tag>;
 using length_error = exceptions::alias<exceptions::length_error_tag>;
 using range_error = exceptions::alias<exceptions::range_error_tag>;
 using bad_optional_access = exceptions::alias<exceptions::bad_optional_access_tag>;

@@ -68,12 +68,32 @@
 #    define UTL_CXX23 1
 #    define UTL_CONSTEXPR_CXX23 constexpr
 #    define UTL_CONSTEVAL_CXX23 consteval
+#    define UTL_STATIC_CXX23 static
+#    define UTL_CONST_CALL
 #    define UTL_IF_CONSTEVAL(...) if consteval
 #  else /* UTL_CXX >= 202302L */
 #    define UTL_CONSTEXPR_CXX23
 #    define UTL_CONSTEVAL_CXX23 constexpr
+#    define UTL_STATIC_CXX23
+#    define UTL_CONST_CALL const
 #    define UTL_IF_CONSTEVAL(...) \
         if (UTL_CONSTANT_P(__VA_ARGS__)) /* This requires including 'utl_constant_p.h' */
+
+#  endif /* UTL_CXX >= 202302L */
+
+#  if __cpp_constexpr >= 202306L
+#    define UTL_CONSTEXPR_VOIDP constexpr
+#  else
+#    define UTL_CONSTEXPR_VOIDP
+#  endif
+
+#  if UTL_CXX >= 202602L
+#    define UTL_CXX26 1
+#    define UTL_CONSTEXPR_CXX26 constexpr
+#    define UTL_CONSTEVAL_CXX26 consteval
+#  else /* UTL_CXX >= 202302L */
+#    define UTL_CONSTEXPR_CXX26
+#    define UTL_CONSTEVAL_CXX26 constexpr
 
 #  endif /* UTL_CXX >= 202302L */
 

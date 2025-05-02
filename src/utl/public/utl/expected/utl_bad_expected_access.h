@@ -15,7 +15,7 @@ template <typename E>
 class bad_expected_access;
 
 template <>
-class bad_expected_access<void> : public basic_exception<void> {
+class __UTL_PUBLIC_TEMPLATE bad_expected_access<void> : public basic_exception<void> {
     using base_type = basic_exception<void>;
 
 protected:
@@ -30,7 +30,7 @@ protected:
 };
 
 template <typename E>
-class bad_expected_access : public bad_expected_access<void> {
+class __UTL_PUBLIC_TEMPLATE bad_expected_access : public bad_expected_access<void> {
     using base_type = bad_expected_access<void>;
 
 public:
