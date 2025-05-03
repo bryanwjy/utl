@@ -8,6 +8,9 @@
 
 UTL_NAMESPACE_BEGIN
 
+template <typename>
+class __UTL_PUBLIC_TEMPLATE back_insert_iterator;
+
 template <typename Char, typename... Args>
 struct __UTL_PUBLIC_TEMPLATE basic_format_string;
 
@@ -25,5 +28,20 @@ class __UTL_PUBLIC_TEMPLATE basic_format_arg;
 
 template <typename Context>
 class __UTL_PUBLIC_TEMPLATE basic_format_args;
+
+namespace details {
+namespace format {
+template <typename Char>
+class __UTL_ABI_PUBLIC output_buffer;
+} // namespace format
+} // namespace details
+
+template <typename OutputIt, typename Char>
+class __UTL_PUBLIC_TEMPLATE basic_format_context;
+
+using format_context =
+    basic_format_context<back_insert_iterator<details::format::output_buffer<char>, char>>;
+using wformat_context =
+    basic_format_context<back_insert_iterator<details::format::output_buffer<wchar_t>, wchar_t>>;
 
 UTL_NAMESPACE_END

@@ -1,4 +1,4 @@
-// Copyright 2023-2024 Bryan Wong
+// Copyright 2023-2025 Bryan Wong
 
 #pragma once
 

@@ -1,4 +1,4 @@
-// Copyright 2023-2024 Bryan Wong
+// Copyright 2023-2025 Bryan Wong
 
 #pragma once
 
@@ -68,22 +68,35 @@ private:
 public:
     template <typename... Args UTL_CONSTRAINT_CXX11(sizeof...(Args) == N)>
     UTL_CONSTRAINT_CXX20(sizeof...(Args) == N)
-    explicit constexpr storage_type(Args&... args) noexcept : base_type{args...} {}
+    __UTL_HIDE_FROM_ABI explicit constexpr storage_type(Args&... args) noexcept
+        : base_type{args...} {}
 };
 } // namespace format
 } // namespace details
+
+template <typename Context = format_context, typename Args>
+UTL_ATTRIBUTES(_HIDE_FROM_ABI, NODISCARD) details::format::storage_type<Context, Args...> make_format_args(
+    Args&... args) noexcept {
+    return details::format::storage_type<Context, sizeof...(Args)>{args...};
+}
+
+template <typename Context = wformat_context, typename Args>
+UTL_ATTRIBUTES(_HIDE_FROM_ABI, NODISCARD) details::format::storage_type<Context, Args...> make_wformat_args(
+    Args&... args) noexcept {
+    return details::format::storage_type<Context, sizeof...(Args)>{args...};
+}
 
 template <typename Context>
 class basic_format_args {
 public:
     template <size_t N>
     __UTL_HIDE_FROM_ABI inline constexpr basic_format_args(
-        details::format::unpacked_storage<Context, N> const& unpacked) noexcept
+        details::format::unpacked_storage<Context, N> const& unpacked UTL_LIFETIMEBOUND) noexcept
         : args_{unpacked.data}
         , size_{N} {}
     template <size_t N>
     __UTL_HIDE_FROM_ABI inline constexpr basic_format_args(
-        details::format::packed_storage<Context, N> const& packed) noexcept
+        details::format::packed_storage<Context, N> const& packed UTL_LIFETIMEBOUND) noexcept
         : union_{packed.data}
         , type_set_{packed.type_set}
         , size_{N} {}
