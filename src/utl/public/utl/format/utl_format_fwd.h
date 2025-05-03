@@ -23,4 +23,7 @@ class __UTL_PUBLIC_TEMPLATE basic_format_parse_context;
 template <typename Context>
 class __UTL_PUBLIC_TEMPLATE basic_format_arg;
 
+template <typename Context>
+class __UTL_PUBLIC_TEMPLATE basic_format_args;
+
 UTL_NAMESPACE_END
