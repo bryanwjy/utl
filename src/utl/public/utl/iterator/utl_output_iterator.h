@@ -21,6 +21,8 @@ struct __UTL_PUBLIC_TEMPLATE is_output_iterator : bool_constant<output_iterator<
 template <typename It, typename ValueType>
 inline constexpr bool is_output_iterator_v = output_iterator<It, ValueType>;
 
+#  define UTL_TRAIT_is_output_iterator(...) __UTL output_iterator<__VA_ARGS__>
+
 UTL_NAMESPACE_END
 #else
 
@@ -36,8 +38,9 @@ template <typename Out, typename T>
 __UTL_HIDE_FROM_ABI auto check(float) -> __UTL false_type;
 
 template <typename Out, typename T>
-__UTL_HIDE_FROM_ABI auto check(int) -> __UTL
-    conjunction<__UTL is_input_or_output_iterator<Out>, __UTL is_indirectly_writable<Out, T>,
+__UTL_HIDE_FROM_ABI auto check(int)
+    -> __UTL conjunction<__UTL is_input_or_output_iterator<Out>, //
+        __UTL is_indirectly_writable<Out, T>,
         __UTL is_assignable<decltype(*__UTL declval<Out&>()++), T>>;
 
 template <typename Out, typename T>
@@ -52,7 +55,11 @@ struct __UTL_PUBLIC_TEMPLATE is_output_iterator :
 
 #  if UTL_CXX14
 template <typename OutIt, typename ValueType>
-UTL_INLINE_CXX17 constexpr bool is_output_iterator_v = __UTL is_output_iterator<OutIt, ValueType>::value;
+UTL_INLINE_CXX17 constexpr bool is_output_iterator_v =
+    __UTL is_output_iterator<OutIt, ValueType>::value;
+#    define UTL_TRAIT_is_output_iterator(...) __UTL is_output_iterator_v<__VA_ARGS__>
+#  else
+#    define UTL_TRAIT_is_output_iterator(...) __UTL is_output_iterator<__VA_ARGS__>::value
 #  endif
 
 UTL_NAMESPACE_END

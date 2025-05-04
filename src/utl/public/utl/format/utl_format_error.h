@@ -17,11 +17,27 @@ using format_error = exceptions::alias<exceptions::format_error_tag, runtime_err
 
 namespace details::format {
 
-[[noreturn]] void throw_error(string_view str) {
+[[noreturn]] inline UTL_CONSTEXPR_CXX26 void throw_error(__UTL string_view str) {
 #if UTL_WITH_EXCEPTIONS
-    throw format_error{"Formatting error occured, Message=[%.*s]", (int)str.size(), str.data()};
+#  if UTL_CXX26
+    if consteval {
+        throw format_error{"Formatting error occured"};
+    } else {
+        throw format_error{"Formatting error occured, Message={}", (int)str.size(), str.data()};
+    }
+#  else
+    throw format_error{"Formatting error occured, Message={}", (int)str.size(), str.data()};
+#  endif
 #else
+#  if UTL_CXX26
+    if consteval {
+        throw format_error{"Formatting error occured"};
+    } else {
+        UTL_ASSERT(!"Formatting error occured");
+    }
+#  else
     UTL_ASSERT(!"Formatting error occured");
+#  endif
 #endif
 }
 } // namespace details::format

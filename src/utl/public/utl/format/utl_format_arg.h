@@ -131,7 +131,7 @@ struct get_arg_value_t<Context, type_tag_t::none> {
 
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context>) UTL_CONST_CALL {
+        arg_union<Context>) UTL_CONST_CALL noexcept {
         return monostate{};
     }
 };
@@ -140,7 +140,7 @@ struct get_arg_value_t<Context, type_tag_t::boolean> {
     using type = bool;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.bool_val;
     }
 };
@@ -149,7 +149,7 @@ struct get_arg_value_t<Context, type_tag_t::char_type> {
     using type = typename Context::char_type;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.char_val;
     }
 };
@@ -158,7 +158,7 @@ struct get_arg_value_t<Context, type_tag_t::sint> {
     using type = int;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.int_val;
     }
 };
@@ -167,7 +167,7 @@ struct get_arg_value_t<Context, type_tag_t::ll> {
     using type = long long;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.ll_val;
     }
 };
@@ -176,7 +176,7 @@ struct get_arg_value_t<Context, type_tag_t::uint> {
     using type = unsigned int;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.uint_val;
     }
 };
@@ -185,7 +185,7 @@ struct get_arg_value_t<Context, type_tag_t::ull> {
     using type = unsigned long long;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.ull_val;
     }
 };
@@ -194,7 +194,7 @@ struct get_arg_value_t<Context, type_tag_t::sp_float> {
     using type = float;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.float_val;
     }
 };
@@ -203,7 +203,7 @@ struct get_arg_value_t<Context, type_tag_t::dp_float> {
     using type = double;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.double_val;
     }
 };
@@ -212,7 +212,7 @@ struct get_arg_value_t<Context, type_tag_t::ldp_float> {
     using type = long double;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.ldouble_val;
     }
 };
@@ -221,7 +221,7 @@ struct get_arg_value_t<Context, type_tag_t::cstr> {
     using type = typename Context::char_type const*;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.cstr_val;
     }
 };
@@ -230,7 +230,7 @@ struct get_arg_value_t<Context, type_tag_t::string_view> {
     using type = basic_string_view<typename Context::char_type>;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.str_val;
     }
 };
@@ -239,7 +239,7 @@ struct get_arg_value_t<Context, type_tag_t::ptr> {
     using type = void const*;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.ptr_val;
     }
 };
@@ -249,7 +249,7 @@ struct get_arg_value_t<Context, type_tag_t::s128> {
     using type = __int128_t;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.s128_val;
     }
 };
@@ -258,7 +258,7 @@ struct get_arg_value_t<Context, type_tag_t::u128> {
     using type = __uint128_t;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.u128_val;
     }
 };
@@ -268,15 +268,20 @@ struct get_arg_value_t<Context, type_tag_t::custom> {
     using type = typename arg_union<Context>::handle_type;
     __UTL_HIDE_FROM_ABI explicit inline constexpr get_arg_value_t() noexcept = default;
     UTL_ATTRIBUTES(_HIDE_FROM_ABI, ALWAYS_INLINE, NODISCARD) UTL_STATIC_CXX23 inline constexpr type operator()(
-        arg_union<Context> val) UTL_CONST_CALL {
+        arg_union<Context> val) UTL_CONST_CALL noexcept {
         return val.custom_val;
     }
 };
 
+#if !UTL_CXX14
 template <typename Context, type_tag_t V>
-__UTL_HIDE_FROM_ABI UTL_CONSTEVAL auto get_arg_value(arg_union<Context> val) noexcept {
+__UTL_HIDE_FROM_ABI constexpr auto get_arg_value(arg_union<Context> val) noexcept {
     get_arg_value_t<Context, V>{}(val);
 }
+#else
+template <typename Context, type_tag_t V>
+__UTL_HIDE_FROM_ABI UTL_INLINE_CXX17 constexpr get_arg_value_t get_arg_value{};
+#endif
 
 __UTL_HIDE_FROM_ABI UTL_INLINE_CXX17 constexpr make_index_sequence<(size_t)arg_type::COUNT> type_sequence{};
 
@@ -472,7 +477,6 @@ public:
         this basic_format_arg arg, auto&& visitor) {
         return details::format::visit(
             [&](auto idx) {
-                using dispatcher = get_arg_value_t<Context, decltype(idx)::value>;
                 return __UTL invoke(__UTL forward<Visitor>(visitor),
                     details::format::get_arg_value<Context, decltype(idx)::value>(arg.data_));
             },
@@ -562,7 +566,7 @@ public:
         handle_.format(parse_ctx, ctx, handle_.ptr);
     }
 
-    __UTL_HIDE_FROM_ABI explicit inline UTL_CONSTEXPR_CXX14 basic_format_arg(handle_type& handle) noexcept
+    __UTL_HIDE_FROM_ABI inline UTL_CONSTEXPR_CXX14 basic_format_arg(handle_type& handle) noexcept
         : handle_{handle} {}
 
 private:

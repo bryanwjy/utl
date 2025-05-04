@@ -33,6 +33,9 @@ namespace details {
 namespace format {
 template <typename Char>
 class __UTL_ABI_PUBLIC output_buffer;
+
+template <typename Char>
+class __UTL_ABI_PUBLIC retarget_buffer;
 } // namespace format
 } // namespace details
 
@@ -43,5 +46,8 @@ using format_context =
     basic_format_context<back_insert_iterator<details::format::output_buffer<char>, char>>;
 using wformat_context =
     basic_format_context<back_insert_iterator<details::format::output_buffer<wchar_t>, wchar_t>>;
+
+template <typename T, typename Char>
+class __UTL_PUBLIC_TEMPLATE formatter;
 
 UTL_NAMESPACE_END
