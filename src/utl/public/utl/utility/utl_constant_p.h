@@ -7,10 +7,10 @@
 #ifdef UTL_BUILTIN_is_constant_evaluated
 
 #  define UTL_CONSTANT_P(...) UTL_BUILTIN_is_constant_evaluated()
-
+#  define UTL_SUPPORTS_CONSTANT_P 1
 #elif UTL_HAS_BUILTIN(__builtin_constant_p)
 #  define UTL_CONSTANT_P(...) __builtin_constant_p((__VA_ARGS__))
-
+#  define UTL_SUPPORTS_CONSTANT_P 1
 #elif UTL_COMPILER_MSVC
 UTL_NAMESPACE_BEGIN
 namespace details {
@@ -28,9 +28,9 @@ UTL_ATTRIBUTES(NODISCARD, CONST, _HIDE_FROM_ABI) constexpr bool is_constant_eval
 UTL_NAMESPACE_END
 
 #  define UTL_CONSTANT_P(...) __UTL details::is_constant_evaluated()
-
+#  define UTL_SUPPORTS_CONSTANT_P 1
 #else
 
-#  define UTL_CONSTANT_P(...) static_assert(false, "Unsupported feature")
-
+#  define UTL_CONSTANT_P(...) false
+#  define UTL_SUPPORTS_CONSTANT_P 0
 #endif

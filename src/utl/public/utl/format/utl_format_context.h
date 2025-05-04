@@ -7,6 +7,7 @@
 #include "utl/format/utl_format_fwd.h"
 
 #include "utl/format/utl_format_arg.h"
+#include "utl/format/utl_format_error.h"
 #include "utl/iterator/utl_output_iterator.h"
 #include "utl/utility/utl_move.h"
 
@@ -72,7 +73,8 @@ private:
 };
 
 template <typename Char>
-class basic_format_context<typename details::format::retarget_buffer<Char>::iterator, Char> :
+class
+    __UTL_PUBLIC_TEMPLATE basic_format_context<typename details::format::retarget_buffer<Char>::iterator, Char> :
     details::format::context_base {
 
     template <typename Context>

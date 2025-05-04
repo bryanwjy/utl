@@ -276,7 +276,7 @@ struct get_arg_value_t<Context, type_tag_t::custom> {
 #if !UTL_CXX14
 template <typename Context, type_tag_t V>
 __UTL_HIDE_FROM_ABI constexpr auto get_arg_value(arg_union<Context> val) noexcept {
-    get_arg_value_t<Context, V>{}(val);
+    return get_arg_value_t<Context, V>{}(val);
 }
 #else
 template <typename Context, type_tag_t V>

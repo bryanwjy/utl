@@ -127,5 +127,6 @@ Macros:
 - UTL_LIFETIMEBOUND=[[clang::lifetimebound]]
 - UTL_UNLIKELY=[[unlikely]]
 - UTL_LIKELY=[[likely]]
+- __UTL_PUBLIC_TEMPLATE=[[]]
 - '__UTL=::utl::'
 - '__UTF=::utl::filesystem::'
