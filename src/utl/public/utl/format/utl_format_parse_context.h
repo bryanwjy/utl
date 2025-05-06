@@ -34,6 +34,44 @@ constexpr bool exit_constant_evaluation(int value = 1 << 31) noexcept {
     return value != 0 || __UTL always_true<decltype(value)>();
 }
 
+#if !UTL_CXX17
+template <typename Char, typename Out UTL_CONSTRAINT_CXX11( UTL_TRAIT_is_output_iterator(Out, Char) &&
+        !UTL_TRAIT_is_same(Out, sink_iterator<Char>))>
+inline UTL_CONSTEXPR_CXX14 Out write(Out out, basic_string_view<Char> str) {
+    for (auto val : str) {
+        *out++ = val;
+    }
+    return out;
+}
+
+template <typename Char, typename Out UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_same(Out, sink_iterator<Char>))>
+inline UTL_CONSTEXPR_CXX14 Out write(Out out, basic_string_view<Char> str) {
+    if (!str.empty()) {
+        out = str;
+    }
+
+    return out;
+}
+#else
+template <typename Char, UTL_CONCEPT_CXX20(__UTL output_iterator<Char>) Out UTL_CONSTRAINT_CXX11(
+    UTL_TRAIT_is_output_iterator(Out, Char) && !UTL_TRAIT_is_same(Out, sink_iterator<Char>))>
+UTL_CONSTRAINT_CXX20(!__UTL same_as<sink_iterator<Char>, Out>)
+inline UTL_CONSTEXPR_CXX14 Out write(Out out, basic_string_view<Char> str) {
+    if constexpr (__UTL is_same_v<Out, sink_iterator<Char>>) {
+        if (!str.empty()) {
+            out = str;
+        }
+    } else {
+        for (auto val : str) {
+            *out++ = val;
+        }
+    }
+
+    return out;
+}
+
+#endif
+
 template <typename Char>
 struct native_type_tag_converter {
 
@@ -634,6 +672,7 @@ public:
         UTL_IF_CONSTEXPR(sizeof...(Args) != 0) {
             if (id < sizeof...(Args)) {
                 parse_format_spec<Args...>(id);
+                return;
             }
         }
         UTL_BUILTIN_unreachable();

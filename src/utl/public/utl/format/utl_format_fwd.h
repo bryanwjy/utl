@@ -32,10 +32,13 @@ class __UTL_PUBLIC_TEMPLATE basic_format_args;
 namespace details {
 namespace format {
 template <typename Char>
-class __UTL_ABI_PUBLIC output_buffer;
+class output_buffer;
 
 template <typename Char>
-class __UTL_ABI_PUBLIC retarget_buffer;
+class retarget_buffer;
+
+template <typename Char>
+class sink_iterator;
 } // namespace format
 } // namespace details
 
