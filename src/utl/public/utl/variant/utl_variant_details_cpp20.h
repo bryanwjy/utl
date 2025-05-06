@@ -14,7 +14,7 @@
 #include "utl/variant/utl_variant_fwd.h"
 
 #include "utl/functional/utl_invoke.h"
-#include "utl/memory/utl_addressof.h"
+#include "utl/memory/utl___UTL addressof.h"
 #include "utl/memory/utl_construct_at.h"
 #include "utl/memory/utl_destroy_at.h"
 #include "utl/type_traits/utl_constants.h"
@@ -286,9 +286,9 @@ class variant_base {
 
     static_assert(sizeof...(Ts) < static_cast<index_type>(-1), "limit exceeded");
 
-    LEV_HIDDEN static constexpr bool place_index_in_tail =
+    __UTL_HIDE_FROM_ABI static constexpr bool place_index_in_tail =
         details::fits_in_tail_padding_v<union_type, index_type>;
-    LEV_HIDDEN static constexpr bool allow_external_overlap = !place_index_in_tail;
+    __UTL_HIDE_FROM_ABI static constexpr bool allow_external_overlap = !place_index_in_tail;
 
     struct container {
         template <typename T, typename... Args>
@@ -357,14 +357,14 @@ class variant_base {
         __UTL_HIDE_FROM_ABI inline constexpr void destroy_union() noexcept
         requires (allow_external_overlap && (... && __UTL is_trivially_destructible_v<Ts>))
         {
-            __UTL destroy_at(addressof(union_.data));
+            __UTL destroy_at(__UTL addressof(union_.data));
         }
 
         __UTL_HIDE_FROM_ABI inline constexpr void destroy_union() noexcept
         requires (allow_external_overlap && (... || !__UTL is_trivially_destructible_v<Ts>))
         {
             destroy_member();
-            __UTL destroy_at(addressof(union_.data));
+            __UTL destroy_at(__UTL addressof(union_.data));
         }
 
         template <typename U, typename... Args>
@@ -375,7 +375,7 @@ class variant_base {
         {
             static_assert(template_index_v<U, union_type> < template_size_v<union_type>);
             auto ptr =
-                __LTL construct_at(addressof(union_.data), tag, __UTL forward<Args>(args)...);
+                __UTL construct_at(__UTL addressof(union_.data), tag, __UTL forward<Args>(args)...);
             index_ = template_index_v<U, union_type>;
             return ptr;
         }
@@ -388,7 +388,7 @@ class variant_base {
         {
             static_assert(I < template_size_v<union_type>);
             auto ptr =
-                __LTL construct_at(addressof(union_.data), tag, __UTL forward<Args>(args)...);
+                __UTL construct_at(__UTL addressof(union_.data), tag, __UTL forward<Args>(args)...);
             index_ = I;
             return ptr;
         }
@@ -400,7 +400,7 @@ class variant_base {
         __UTL_HIDE_FROM_ABI inline constexpr void destroy_member() noexcept {
             jump_table_for<union_type>(
                 []<size_t I>(size_constant<I>) {
-                    __UTL destroy_at(addressof(union_.data.template get<I>()));
+                    __UTL destroy_at(__UTL addressof(union_.data.template get<I>()));
                 },
                 static_cast<size_t>(index_));
         }
@@ -594,11 +594,9 @@ protected:
         destroy();
         if constexpr (__UTL is_nothrow_constructible_v<target_type, Args...>) {
             return construct_value<I>(__UTL forward<Args>(args)...);
-        } else
-            LEV_TRY {
-                return construct_value<I>(__UTL forward<Args>(args)...);
-            }
-        LEV_CATCH(...) {
+        } else UTL_TRY {
+            return construct_value<I>(__UTL forward<Args>(args)...);
+        } UTL_CATCH(...) {
             construct_value<sizeof...(Ts)>();
             UTL_RETHROW();
         }
@@ -614,11 +612,9 @@ protected:
         if constexpr (__UTL is_nothrow_invocable_r_v<template_element_t<I, union_type>, F,
                           Args...>) {
             return generate_value<I>(__UTL forward<F>(callable), __UTL forward<Args>(args)...);
-        } else
-            LEV_TRY {
-                return generate_value<I>(__UTL forward<F>(callable), __UTL forward<Args>(args)...);
-            }
-        LEV_CATCH(...) {
+        } else UTL_TRY {
+            return generate_value<I>(__UTL forward<F>(callable), __UTL forward<Args>(args)...);
+        } UTL_CATCH(...) {
             construct_value<sizeof...(Ts)>();
             UTL_RETHROW();
         }
@@ -642,9 +638,9 @@ private:
     __UTL_HIDE_FROM_ABI inline constexpr auto construct_value(Args&&... args) noexcept(
         __UTL is_nothrow_constructible_v<template_element_t<I, union_type>, Args...>) {
         if constexpr (place_index_in_tail) {
-            __LTL construct_at(addressof(container_.data), __UTL in_place_index<I>,
+            __UTL construct_at(__UTL addressof(container_.data), __UTL in_place_index<I>,
                 __UTL forward<Args>(args)...);
-            return addressof(value_ref<I>());
+            return __UTL addressof(value_ref<I>());
         } else {
             return container_.data.construct_union(
                 __UTL in_place_index<I>, __UTL forward<Args>(args)...);
@@ -655,9 +651,9 @@ private:
     __UTL_HIDE_FROM_ABI inline constexpr auto generate_value(F&& callable, Args&&... args) noexcept(
         __UTL is_nothrow_invocable_r_v<template_element_t<I, union_type>, F, Args...>) {
         if constexpr (place_index_in_tail) {
-            __LTL construct_at(addressof(container_.data), generator_index<I>,
+            __UTL construct_at(__UTL addressof(container_.data), generator_index<I>,
                 __UTL forward<F>(callable), __UTL forward<Args>(args)...);
-            return addressof(value_ref<I>());
+            return __UTL addressof(value_ref<I>());
         } else {
             return container_.data.construct_union(
                 generator_index<I>, __UTL forward<F>(callable), __UTL forward<Args>(args)...);
@@ -666,16 +662,16 @@ private:
 
     __UTL_HIDE_FROM_ABI inline constexpr void destroy() noexcept {
         if constexpr (place_index_in_tail) {
-            __UTL destroy_at(addressof(container_.data));
+            __UTL destroy_at(__UTL addressof(container_.data));
         } else {
             container_.data.destroy_union();
         }
     }
 
-    UTL_ATTRIBUTES(NO_UNIQUE_ADDRESS) details::conditionally_overlapable<allow_external_overlap, container>
-        container_;
+    UTL_ATTRIBUTES(NO_UNIQUE_ADDRESS) conditionally_overlapable<allow_external_overlap, container> container_;
 };
 
+} // namespace variant
 } // namespace details
 
 UTL_NAMESPACE_END
