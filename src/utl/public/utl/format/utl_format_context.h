@@ -27,6 +27,7 @@ public:
     }
 };
 
+template <typename Char>
 class context_base {
 protected:
     __UTL_HIDE_FROM_ABI inline UTL_CONSTEXPR_CXX20 ~context_base() noexcept = default;
@@ -35,7 +36,7 @@ protected:
 } // namespace details
 
 template <typename It, typename Char>
-class basic_format_context : details::format::context_base {
+class basic_format_context : details::format::context_base<Char> {
     friend details::format::context_factory<basic_format_context>;
 
 public:
@@ -75,7 +76,9 @@ private:
 template <typename Char>
 class
     __UTL_PUBLIC_TEMPLATE basic_format_context<typename details::format::retarget_buffer<Char>::iterator, Char> :
-    details::format::context_base {
+    details::format::context_base<Char> {
+
+    using base_type = details::format::context_base<Char>;
 
     template <typename Context>
     struct throw_if_not_supported {
@@ -92,7 +95,7 @@ class
 
     template <typename Context>
     __UTL_HIDE_FROM_ABI static constexpr basic_format_arg<basic_format_context> arg(
-        details::format::context_base* ptr, size_t idx) {
+        base_type* ptr, size_t idx) {
         auto const output = ((Context*)ptr)->arg(idx);
         if (!output.visit(throw_if_not_supported{})) {
             UTL_BUILTIN_unreachable();
@@ -107,13 +110,12 @@ public:
     template <typename T>
     using formatter_type = formatter<T, char_type>;
 
-    template <typename Context UTL_CONSTRAINT_CXX11(
-        UTL_TRAIT_is_base_of(details::format::context_base, Context))>
-    UTL_CONSTRAINT_CXX20(__UTL is_base_of_v<details::format::context_base, Context>)
+    template <typename Context UTL_CONSTRAINT_CXX11(UTL_TRAIT_is_base_of(base_type, Context))>
+    UTL_CONSTRAINT_CXX20(__UTL is_base_of_v<base_type, Context>)
     __UTL_HIDE_FROM_ABI explicit inline constexpr basic_format_context(
         iterator it, Context& context UTL_LIFETIMEBOUND) noexcept
         : iterator_{__UTL move(it)}
-        , context_{(details::format::context_base*)__UTL addressof(context)}
+        , context_{(base_type*)__UTL addressof(context)}
         , arg_{&arg<Context>} {}
 
     __UTL_HIDE_FROM_ABI inline UTL_CONSTEXPR_CXX14 iterator out() noexcept(
@@ -132,7 +134,7 @@ public:
 
 private:
     iterator iterator_;
-    details::format::context_base* context_;
-    basic_format_arg<basic_format_context> (*arg_)(details::format::context_base*, size_t);
+    details::format::context_base<Char>* context_;
+    basic_format_arg<basic_format_context> (*arg_)(details::format::context_base<Char>*, size_t);
 };
 UTL_NAMESPACE_END
